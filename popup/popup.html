@@ -11,7 +11,13 @@
     select, input { font: inherit; accent-color: #5cc4d0; }
     select { background: #16212e; color: inherit; border: 1px solid #34485e; border-radius: 5px; padding: 3px 6px; }
     input[type="range"] { width: 130px; margin: 0; }
-    #hint { margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #8fa1b4; }
+    #hint, #note2 { margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: #8fa1b4; }
+    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 3px; }
+    button { font: inherit; font-weight: 650; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+    #preset { background: #2b3f55; color: #eef3f8; }
+    #preset:hover { background: #34485e; }
+    #off-now { background: #3a1f2b; color: #f0819d; }
+    #off-now:hover { background: #4d2636; }
     :focus-visible { outline: 2px solid #5cc4d0; outline-offset: 2px; }
   </style>
 </head>
@@ -30,10 +36,18 @@
     <label>Sembunyikan panel saat layar ditangkap lewat browser
       <input id="cap" type="checkbox">
     </label>
+    <label>Tampilan saja: panel tidak bisa diklik, klik diteruskan ke halaman
+      <input id="through" type="checkbox">
+    </label>
     <label>Sembunyikan panel di situs ini
       <input id="off" type="checkbox">
     </label>
     <p id="hint"></p>
+    <div class="acts">
+      <button id="preset" type="button">Semi-Formal</button>
+      <button id="off-now" type="button">Matikan &amp; hapus data tab</button>
+    </div>
+    <p id="note2"></p>
   </form>
   <script src="../src/view.js"></script>
   <script src="popup.js"></script>

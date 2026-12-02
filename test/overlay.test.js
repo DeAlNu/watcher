@@ -11,7 +11,7 @@ function loadView() {
   new Function('globalThis', 'document', 'window', code)(g, {}, {});
   return g.WatcherView;
 }
-const { wantPanel } = loadView();
+const { wantPanel, pointerEvents } = loadView();
 
 const base = (over = {}) => ({
   url: 'https://ujian.test/soal', sent: 0, recv: 0, requests: 0, sockets: 0, beacons: 0, setCookies: 0,
@@ -47,6 +47,12 @@ test('wantPanel: disembunyikan per situs, situs lain tetap tampil', () => {
 test('wantPanel: bawaan overlay menampilkan panel', () => {
   assert.equal(wantPanel({ mode: 'overlay', hideOnCapture: true, off: {} },
     { origin: 'https://x', peek: false, captured: false }), true);
+});
+
+test('mode tampilan-saja meneruskan klik ke halaman, bawaan tetap bisa diklik', () => {
+  assert.equal(pointerEvents({ clickThrough: true }), 'none');
+  assert.equal(pointerEvents({ clickThrough: false }), 'auto');
+  assert.equal(pointerEvents({}), 'auto');
 });
 
 test('insight menandai capture saat berbagi layar lewat browser berjalan', () => {

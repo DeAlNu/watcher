@@ -3,7 +3,7 @@
 (() => {
   if (window !== window.top || !(document.documentElement instanceof HTMLElement)) return;
 
-  const DEFAULTS = { mode: 'overlay', faint: 0.34, hideOnCapture: true, pos: { x: 'right', y: 'bottom', dx: 14, dy: 14 }, off: {} };
+  const DEFAULTS = { mode: 'overlay', faint: 0.34, hideOnCapture: true, clickThrough: false, pos: { x: 'right', y: 'bottom', dx: 14, dy: 14 }, off: {} };
   const hostCss = `
     :host { all:initial !important; display:block !important; position:fixed !important; margin:0 !important;
       border:0 !important; padding:0 !important; background:none !important; overflow:visible !important;
@@ -24,6 +24,7 @@
   let ui = null;
   let peek = false;
   let captured = false;
+  let hardOff = false;
 
   function build() {
     const host = document.createElement('div');
@@ -88,10 +89,15 @@
 
   function place() {
     const { x, y, dx, dy } = cfg.pos;
-    ui.spot.replaceSync(`:host { inset:auto !important; ${x}:${dx}px !important; ${y}:${dy}px !important; }
+    // Mode tampilan-saja: panel tidak menangkap klik atau hover, semuanya diteruskan ke halaman.
+    const pointer = WatcherView.pointerEvents(cfg);
+    ui.spot.replaceSync(`:host { inset:auto !important; ${x}:${dx}px !important; ${y}:${dy}px !important;
+        pointer-events:${pointer} !important; }
       .w { --faint:${cfg.faint}; }`);
     ui.view.root.classList.toggle('flip', y === 'bottom');
     ui.view.root.classList.toggle('right', x === 'right');
+    // Tanpa klik, buka rincian otomatis supaya datanya tetap terlihat jelas.
+    if (cfg.clickThrough && ui.view.panel.hidden) { ui.view.panel.hidden = false; ui.view.render(); }
   }
 
   function raise() {
@@ -122,6 +128,8 @@
   }
 
   async function apply() {
+    // Emergency-off: pengguna mematikan panel sampai halaman dimuat ulang atau dinyalakan lagi.
+    if (hardOff) { remove(); return; }
     // Saat layar sedang ditangkap lewat browser, sembunyikan panel agar tidak ikut terekam.
     // Pintasan keyboard tetap bisa memaksa tampil kalau pengguna memang mau.
     const wanted = WatcherView.wantPanel(cfg, { origin: location.origin, peek, captured });
@@ -143,7 +151,9 @@
       if (captured !== was) { peek = false; apply(); }
       ui?.view.update(m.data);
     }
+    if (m.t === 'off') { hardOff = true; peek = false; captured = false; remove(); }
     if (m.t === 'toggle') {
+      hardOff = false;
       if (ui) { peek = false; remove(); } else { peek = true; apply(); }
     }
   });

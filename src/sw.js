@@ -30,6 +30,16 @@ const stateOf = (tabId, url = '') => {
   return tabs.get(tabId);
 };
 
+// Emergency-off: tab yang dijeda berhenti dikumpulkan sampai halaman dimuat ulang atau panel dinyalakan lagi.
+const paused = new Set();
+async function wipeTab(tabId) {
+  tabs.delete(tabId);
+  paused.add(tabId);
+  if (timers.has(tabId)) { clearTimeout(timers.get(tabId)); timers.delete(tabId); }
+  await chrome.storage.session.remove(`tab:${tabId}`).catch(() => {});
+  await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
+}
+
 const timers = new Map();
 function touch(tabId) {
   if (timers.has(tabId)) return;
@@ -62,7 +72,9 @@ const scanning = new Set();
 function onRequest(d) {
   if (d.type === 'other' && scanning.has(d.tabId)) return;
   const active = !d.documentLifecycle || d.documentLifecycle === 'active';
-  if (d.type === 'main_frame' && active && d.tabId >= 0) tabs.set(d.tabId, fresh(d.url));
+  // Memuat halaman baru mengakhiri jeda emergency-off dan memulai pencatatan dari nol.
+  if (d.type === 'main_frame' && active && d.tabId >= 0) { paused.delete(d.tabId); tabs.set(d.tabId, fresh(d.url)); }
+  if (d.tabId >= 0 && paused.has(d.tabId)) return;
   let u;
   try { u = new URL(d.url); } catch { return; }
   if (!/^(https?|wss?):$/.test(u.protocol)) return;
@@ -146,10 +158,20 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   chrome.storage.session.remove(`tab:${tabId}`);
 });
 
+async function emergencyOff(tabId) {
+  await wipeTab(tabId);
+  await chrome.tabs.sendMessage(tabId, { t: 'off' }, { frameId: 0 }).catch(() => {});
+}
+
 chrome.commands.onCommand.addListener(async (command) => {
-  if (command !== 'toggle-hud') return;
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (tab) chrome.tabs.sendMessage(tab.id, { t: 'toggle' }, { frameId: 0 }).catch(() => {});
+  if (!tab) return;
+  await ready;
+  if (command === 'toggle-hud') {
+    paused.delete(tab.id);
+    chrome.tabs.sendMessage(tab.id, { t: 'toggle' }, { frameId: 0 }).catch(() => {});
+  }
+  if (command === 'emergency-off') emergencyOff(tab.id);
 });
 
 // Blokir izin lewat pengaturan browser. Situs menerima penolakan biasa, tidak ada yang dipalsukan.
@@ -173,6 +195,9 @@ async function setBlocked(origin, on) {
 
 async function handle(m, sender, tabId) {
   await ready;
+  if (m.t === 'off') { await emergencyOff(tabId); return { ok: true }; }
+  // Selagi dijeda emergency-off, sinyal dari halaman diabaikan agar tidak ada data yang terkumpul lagi.
+  if (paused.has(tabId)) return m.t === 'hello' ? insightOf(fresh(sender.frameId === 0 ? sender.url : '')) : null;
   const s = stateOf(tabId, sender.frameId === 0 ? sender.url : '');
   if (m.t === 'hello') return insightOf(s);
   if (m.t === 'block') {

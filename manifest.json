@@ -27,6 +27,10 @@
     "toggle-hud": {
       "suggested_key": { "default": "Alt+Shift+W" },
       "description": "Tampilkan atau sembunyikan panel"
+    },
+    "emergency-off": {
+      "suggested_key": { "default": "Alt+Shift+X" },
+      "description": "Matikan panel dan hapus data tab ini dari memori"
     }
   }
 }

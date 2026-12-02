@@ -19,8 +19,9 @@ pengaturan izin browser dan terlihat situs sebagai penolakan biasa.
 
 - Sentuh panel: warna muncul dan angka menebal. Klik: buka rincian. Seret: pindahkan.
 - `Alt+Shift+W`: tampilkan atau sembunyikan panel di tab ini.
-- Ikon ekstensi: atur kejelasan, pilih **Mode aman** (tanpa jejak di halaman), atur sembunyi-saat-rekam,
-  atau sembunyikan per situs.
+- `Alt+Shift+X`: **matikan darurat** — panel hilang dan data tab ini dihapus dari memori.
+- Ikon ekstensi: atur kejelasan, pilih **Mode aman** (tanpa jejak di halaman), **Tampilan saja**, preset
+  **Semi-Formal**, sembunyi-saat-rekam, sembunyikan per situs, atau tombol matikan-dan-hapus.
 - **Pindai fungsi halaman**: membaca event listener dan kemampuan yang ada di kode, menembus bingkai
   lintas asal seperti aplikasi Apps Script.
 
@@ -69,6 +70,26 @@ Tetapi ada batas yang jujur: **tombol Print Screen, perekam layar, dan aplikasi 
 bisa dideteksi ekstensi mana pun.** Kalau mereka memotret, apa pun yang tampil di layar — termasuk panel — ikut
 terpotret, dan tidak ada ekstensi yang bisa mencegahnya. Satu-satunya cara yang pasti aman: pakai **Mode aman**
 (ikon ekstensi → *hanya di sini*), yang tidak menggambar apa pun di halaman. Lihat rincian di tab Akses.
+
+## Mode aman, tampilan-saja, dan matikan darurat
+
+Semua ini kamu kendalikan sendiri. Tidak ada yang berjalan otomatis untuk "menghindari ketahuan".
+
+- **Mode aman** (ikon ekstensi → *hanya di sini*): tidak menggambar apa pun di halaman. Satu-satunya cara
+  yang pasti menjaga panel keluar dari tangkapan layar, dan halaman tidak melihat elemen tambahan apa pun.
+- **Tampilan saja** (click-through): panel tetap tampil dan jelas, tapi `pointer-events: none` — klik dan
+  hover diteruskan ke halaman, panel tidak bisa diklik atau diseret. Rincian terbuka otomatis supaya terbaca
+  tanpa disentuh. Ini pilihan tampilan, **bukan** penyamaran: elemennya tetap ada dan tetap kelihatan.
+- **Semi-Formal**: preset yang menyalakan overlay + tampilan-saja + sembunyi-saat-rekam + kejelasan rendah.
+- **Matikan darurat** (`Alt+Shift+X` atau tombol di popup): panel hilang seketika, data tab ini (log, host)
+  dihapus dari memori, dan pengumpulan berhenti sampai kamu muat ulang halaman atau menyalakannya lagi
+  dengan `Alt+Shift+W`.
+
+**Yang sengaja tidak ada:** tidak ada mode yang otomatis mendeteksi "kita berpotensi ketahuan" lalu
+menghapus jejak untuk menipu pengawas. Itu di luar tujuan alat ini, dan lagi pula tidak mungkin: aplikasi
+proctoring atau pengelola perangkat yang berjalan **di luar browser** tetap bisa melihat daftar ekstensi, dan
+tangkapan layar merekam apa pun yang ada di layar. Satu-satunya cara yang benar-benar bersih saat ujian adalah
+**tidak memasang ekstensi apa pun** — pakai profil Brave baru yang kosong.
 
 ## Lab: buktikan sendiri
 
@@ -145,5 +166,5 @@ memberi hak itu.
 
 ## Uji
 
-`npm test` — 27 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam dan izin per bingkai
-Apps Script. Pengujian di browser sungguhan (Brave) ada di luar repo ini.
+`npm test` — 28 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam, tampilan-saja, dan izin
+per bingkai Apps Script. Emergency-off dan click-through juga diuji di Brave sungguhan (di luar repo ini).

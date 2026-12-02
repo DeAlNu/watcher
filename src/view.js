@@ -270,5 +270,11 @@ globalThis.WatcherView = (() => {
     return true;
   }
 
-  return { css, create, wantPanel };
+  // Mode tampilan-saja meneruskan semua klik dan hover ke halaman. Tidak menyembunyikan apa pun —
+  // elemen panel tetap ada dan terlihat, hanya tidak bisa diklik atau diseret.
+  function pointerEvents(cfg) {
+    return cfg.clickThrough ? 'none' : 'auto';
+  }
+
+  return { css, create, wantPanel, pointerEvents };
 })();
