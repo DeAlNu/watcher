@@ -1,0 +1,10 @@
+{
+  "name": "watcher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "lab": "node lab/server.mjs",
+    "lab:gas": "node lab/build-gas.mjs"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Watcher",
+  "version": "1.2.0",
+  "description": "Panel transparan yang menunjukkan apa yang dipakai, dikirim, diterima, dan dipantau halaman yang sedang kamu buka.",
+  "minimum_chrome_version": "125",
+  "permissions": ["storage", "webRequest", "debugger", "contentSettings"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "src/sw.js", "type": "module" },
+  "action": { "default_title": "Watcher", "default_popup": "popup/popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/signals.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/view.js", "src/hud.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-hud": {
+      "suggested_key": { "default": "Alt+Shift+W" },
+      "description": "Tampilkan atau sembunyikan panel"
+    }
+  }
+}

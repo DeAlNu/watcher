@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildAccess, effectivePerms } from '../src/access.js';
+import { cancelledTypes, groupListeners, matchReads } from '../src/scan.js';
+
+const tab = (over = {}) => ({ log: [], signals: {}, scan: null, ...over });
+const find = (groups, label) => groups.flatMap((g) => g.items).find((i) => i.label === label);
+
+test('semua butir daftar ada', () => {
+  const g = buildAccess(tab());
+  assert.deepEqual(g.map((x) => x.items.length), [9, 9, 6, 10]);
+  assert.ok(g.flatMap((x) => x.items).every((i) => i.text && i.detail));
+});
+
+test('tanpa pindai, hasil tidak ditebak', () => {
+  const g = buildAccess(tab());
+  for (const l of ['Meninggalkan halaman', 'Klik kanan', 'Ketikan']) assert.equal(find(g, l).status, 'unknown');
+});
+
+test('izin mengikuti keadaan browser', () => {
+  const g = buildAccess(tab({ signals: { 0: { media: ['camera'], perms: { geolocation: 'denied', 'clipboard-read': 'granted', microphone: 'prompt' } } } }));
+  assert.equal(find(g, 'Lokasi').status, 'denied');
+  assert.equal(find(g, 'Isi clipboard').status, 'granted');
+  assert.equal(find(g, 'Mikrofon').status, 'ask');
+  assert.equal(find(g, 'Kamera').status, 'active');
+});
+
+test('kolom terkirim dikenali dari namanya, host tidak dianggap nama orang', () => {
+  const g = buildAccess(tab({ log: [{ keys: ['full_name', 'email'], query: ['posisi'] }] }));
+  assert.equal(find(g, 'Nama').status, 'sent');
+  assert.equal(find(g, 'Posisi').status, 'sent');
+  assert.equal(find(g, 'Jawaban').status, 'can');
+});
+
+test('blokir klik kanan dibedakan dari sekadar didengarkan', () => {
+  const l = (type, description) => ({ type, handler: { description } });
+  assert.deepEqual(cancelledTypes([l('contextmenu', 'e => e.preventDefault()'), l('copy', 'e => log(e)'),
+    l('paste', 'function onpaste(event) { return false }'), l('click', 'e => e.preventDefault()')]), ['contextmenu', 'paste']);
+});
+
+test('pembacaan data dikenali dari kode', () => {
+  assert.deepEqual(matchReads('x = navigator.userAgent; y = screen.width'), ['browser', 'screen']);
+});
+
+test('Apps Script memakai izin bingkai, bukan halaman luarnya', () => {
+  const signals = { 0: { perms: { camera: 'prompt' } }, 7: { perms: { camera: 'denied' } } };
+  assert.equal(effectivePerms({ url: 'https://script.google.com/macros/s/x/exec', signals }).camera, 'denied');
+  assert.equal(effectivePerms({ url: 'https://contoh.id/', signals }).camera, 'prompt');
+});
+
+test('kursor keluar hanya dihitung di akar dokumen, bukan hover tombol', () => {
+  assert.deepEqual(groupListeners([], [{ type: 'mouseleave' }], []), {});
+  assert.ok(groupListeners([], [], [{ type: 'mouseleave' }]).leave);
+});

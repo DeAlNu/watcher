@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab uji kemampuan situs</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --ink:#16212e; --soft:#50637a; --paper:#e6ecf2; --sheet:#f7f9fb; --line:#c5d0dc; --open:#b3274e; --shut:#23734a; --wait:#50637a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink);
+      font: 400 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    main { max-width: 860px; margin: 0 auto; padding: 36px 20px 140px; }
+    h1 { font: 650 30px/1.15 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 8px; text-wrap: balance; }
+    h2 { font-size: 19px; font-weight: 650; margin: 34px 0 2px; }
+    p { margin: 0 0 12px; color: var(--soft); max-width: 68ch; }
+    #sum { color: var(--ink); font-weight: 650; }
+    ul { list-style: none; margin: 10px 0 0; padding: 0; background: var(--sheet); border-radius: 8px; }
+    li { display: grid; grid-template-columns: 190px 1fr auto; gap: 4px 16px; padding: 10px 14px; align-items: baseline; }
+    li + li { border-top: 1px solid var(--line); }
+    li .d { color: var(--soft); overflow-wrap: anywhere; }
+    li .s { font-weight: 650; color: var(--wait); text-align: right; }
+    li[data-s="yes"] .s { color: var(--open); }
+    li[data-s="no"] .s { color: var(--shut); }
+    button { font: inherit; font-weight: 650; background: var(--ink); color: #fff; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+    button:hover { background: #2b3f55; }
+    :focus-visible { outline: 2px solid #1f7f8c; outline-offset: 2px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+    label { display: grid; gap: 3px; font-size: 13px; color: var(--soft); }
+    input { font: inherit; color: var(--ink); padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-width: 0; }
+    #guard { background: var(--sheet); border: 1px dashed var(--soft); border-radius: 8px; padding: 12px 14px; color: var(--ink); max-width: none; }
+    @media (max-width: 600px) { li { grid-template-columns: 1fr auto; } li .d { grid-column: 1 / -1; grid-row: 2; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Apa yang bisa diketahui sebuah situs tentang kamu?</h1>
+    <p>Halaman ini berperan sebagai situs biasa dan benar-benar mencoba tiap kemampuan di browser ini. Hasilnya tetap di tab ini, tidak disimpan, dan tidak dikirim.</p>
+    <p id="sum" role="status"></p>
+
+    <h2>Konservatif</h2>
+    <p>Isi kolom dengan data karangan, pindah tab lalu kembali, kemudian coba klik kanan dan salin di kotak.</p>
+    <form autocomplete="off">
+      <label>Jawaban <input name="answer"></label>
+      <label>Nomor tes <input name="number"></label>
+      <label>Nama <input name="name"></label>
+      <label>Email <input name="email"></label>
+      <label>Posisi <input name="position"></label>
+    </form>
+    <p id="guard">Klik kanan, salin, potong, dan tempel dibatalkan di kotak ini. <input aria-label="Coba tempel di sini" placeholder="Coba tempel di sini"></p>
+    <ul id="g1"></ul>
+
+    <h2>Moderat</h2>
+    <p>Semua ini tanpa izin, tetapi hanya di dalam halaman ini.</p>
+    <ul id="g2"></ul>
+
+    <h2>Maksimal</h2>
+    <p>Tekan Coba, lalu izinkan atau tolak. Kamera, mikrofon, dan layar langsung dimatikan setelah dicoba.</p>
+    <ul id="g3"></ul>
+    <input id="pick" type="file" hidden>
+
+    <h2>Jendela dan kursor</h2>
+    <p>Ubah ukuran jendela, zoom dengan Ctrl dan +, tekan F11, perkecil jendela, lalu keluarkan kursor dari halaman.</p>
+    <ul id="g4"></ul>
+  </main>
+  <script src="/lab.js"></script>
+</body>
+</html>

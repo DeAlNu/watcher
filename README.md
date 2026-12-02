@@ -1,0 +1,148 @@
+# Watcher
+
+Ekstensi untuk browser berbasis Chromium (Brave, Chrome, Edge, Manifest V3): panel melayang yang menunjukkan
+apa yang **dipakai, dikirim, diterima, dan dipantau** halaman yang sedang kamu buka. Samar saat dibiarkan,
+tegas saat disentuh kursor. Diuji langsung di Brave dan untuk aplikasi Google Apps Script (`script.google.com`).
+
+Tujuannya kesadaran: melihat akses, kemampuan, dan pemantauan sebuah halaman. Sifatnya hanya membaca — tidak
+mengubah atau memalsukan apa pun di situs. Satu-satunya tindakan adalah tombol **Blokir izin**, yang memakai
+pengaturan izin browser dan terlihat situs sebagai penolakan biasa.
+
+## Pasang
+
+1. Buka `brave://extensions` (atau `chrome://extensions`, `edge://extensions`).
+2. Nyalakan **Mode pengembang**.
+3. Klik **Muat yang belum dikemas**, pilih folder ini.
+4. Muat ulang tab yang sudah terbuka.
+
+## Pakai
+
+- Sentuh panel: warna muncul dan angka menebal. Klik: buka rincian. Seret: pindahkan.
+- `Alt+Shift+W`: tampilkan atau sembunyikan panel di tab ini.
+- Ikon ekstensi: atur kejelasan, pilih **Mode aman** (tanpa jejak di halaman), atur sembunyi-saat-rekam,
+  atau sembunyikan per situs.
+- **Pindai fungsi halaman**: membaca event listener dan kemampuan yang ada di kode, menembus bingkai
+  lintas asal seperti aplikasi Apps Script.
+
+## Tab Akses: apa yang bisa mereka ketahui
+
+34 butir dalam empat tingkat. Tekan **Pindai fungsi halaman** dulu supaya status pemantauan terisi.
+
+| Tingkat | Isi |
+| --- | --- |
+| Konservatif | Meninggalkan halaman, sisa waktu, jawaban, nomor tes, nama, email, posisi, blokir klik kanan dan salin-tempel |
+| Moderat | Ketikan, klik, gerak mouse, teks tempelan, lama tiap soal, browser dan OS, ukuran layar, bahasa, zona waktu |
+| Maksimal | Lokasi, isi clipboard, berkas, kamera, mikrofon, rekam layar |
+| Jendela dan kursor | Ukuran jendela, skala/zoom, layar penuh, jendela diperkecil, kursor keluar halaman, posisi kursor di luar, posisi jendela, jumlah layar, diam, tangkapan/rekaman layar |
+
+| Status | Arti |
+| --- | --- |
+| Sedang dipakai, Diizinkan, Terkirim | Terbukti sekarang |
+| Dipantau, Diblokir halaman | Ada pendengar event di halaman |
+| Ada di kode | Disebut di kode, belum tentu dijalankan |
+| Bisa | Situs mana pun bisa, tanpa izin |
+| Harus minta izin, Kamu yang memilih | Butuh persetujuanmu |
+| Tertutup | Izin ditolak lewat browser |
+| Tidak bisa | Mustahil dibaca dari dalam browser |
+
+Untuk **Apps Script**, aplikasi berjalan di bingkai di dalam bingkai milik Google, jadi izin yang dipakai adalah
+izin **bingkainya**, bukan halaman `script.google.com` di luarnya. Watcher membaca izin tiap bingkai dan
+memakai yang berlaku untuk aplikasi.
+
+**Blokir izin di situs ini** menolak kamera, mikrofon, lokasi, notifikasi, dan clipboard. Kalau situs mewajibkan
+salah satunya, fiturnya tidak jalan. Rekam layar dan berkas selalu menunggu pilihanmu, jadi tidak perlu diblokir.
+
+## Jendela, kursor, dan tangkapan layar
+
+- **Ukuran, skala/zoom, layar penuh, posisi jendela** terbaca situs mana pun tanpa izin. Layar penuh lewat
+  F11 tetap terbaca dari perubahan ukuran jendela. Skala adalah satu angka gabungan zoom halaman dan skala Windows.
+- **Kursor keluar halaman** terbaca. **Posisi kursor saat di luar halaman tidak terbaca**, kecuali kamu menahan
+  tombol mouse sambil menyeret.
+- **Jendela diperkecil** dan **pindah tab** terbaca sama, lewat Page Visibility.
+
+## Agar panel tidak ikut terpotret
+
+Kalau layar direkam **lewat browser** (`getDisplayMedia`) dan Watcher mendeteksinya, panel otomatis disembunyikan,
+dan muncul lagi saat perekaman berhenti. Pintasan `Alt+Shift+W` tetap bisa memaksa tampil kalau kamu mau.
+
+Tetapi ada batas yang jujur: **tombol Print Screen, perekam layar, dan aplikasi pengawas di luar browser tidak
+bisa dideteksi ekstensi mana pun.** Kalau mereka memotret, apa pun yang tampil di layar — termasuk panel — ikut
+terpotret, dan tidak ada ekstensi yang bisa mencegahnya. Satu-satunya cara yang pasti aman: pakai **Mode aman**
+(ikon ekstensi → *hanya di sini*), yang tidak menggambar apa pun di halaman. Lihat rincian di tab Akses.
+
+## Lab: buktikan sendiri
+
+```
+npm run lab
+```
+
+- `http://localhost:4173` — halaman yang berperan sebagai situs biasa, mencoba ke-34 kemampuan, lalu menulis
+  **Berhasil** atau **Gagal**.
+- `http://localhost:4173/gas` — versi yang dibungkus bingkai lintas asal ber-sandbox, meniru susunan Apps Script,
+  untuk menguji pindai menembus bingkai.
+
+Server hanya menerima koneksi dari komputer ini, dan CSP melarang halaman mengirim data ke mana pun.
+
+Untuk menguji di `script.google.com` yang sungguhan, pakai akunmu sendiri:
+
+```
+npm run lab:gas
+```
+
+Lalu buat proyek Apps Script baru, salin `lab/apps-script/Code.gs` dan `lab/apps-script/Index.html` yang
+dihasilkan, **Deploy › Web app**, dan buka URL-nya. Tidak membaca akun, tidak menyimpan, tidak mengirim hasil.
+
+## Apa yang dibaca
+
+| Bagian | Sumber |
+| --- | --- |
+| Terkirim, diterima, log | `chrome.webRequest`, di luar halaman |
+| Kamera, mikrofon, layar, izin, penyimpanan, jendela | keadaan DOM dan izin, dari isolated world |
+| Yang didengarkan halaman, isi kode, izin tiap bingkai | `chrome.debugger`, hanya saat tombol pindai ditekan |
+| Pelacak | daftar ringkas di `src/trackers.js` |
+
+Yang dicatat hanya ukuran, host, jalur, dan **nama** kolom. Nilainya tidak disimpan. Data hidup di memori
+browser (`storage.session`), hilang saat browser ditutup, dan tidak dikirim ke mana pun.
+
+## Seberapa terlihat oleh situs
+
+Tidak ada ekstensi yang bisa dijamin 100% tak terdeteksi. Ini keadaan sebenarnya:
+
+| Hal | Terlihat situs? |
+| --- | --- |
+| Berkas dan ID ekstensi | Tidak, tidak ada `web_accessible_resources` |
+| Fungsi browser yang ditambal, variabel global | Tidak ada |
+| Permintaan jaringan tambahan | Tidak ada |
+| **Mode aman** (*hanya di sini*) | Tidak ada elemen apa pun di DOM |
+| Mode **Di atas halaman** | Ya: satu `<div popover>` kosong di `<html>`. Isinya tertutup, keberadaannya tidak |
+| Tombol pindai | Ya: bilah debug browser memicu satu event `resize` |
+| Rekaman atau berbagi layar lewat browser | Panel disembunyikan otomatis |
+| Admin perangkat, aplikasi ujian, ekstensi pengawas | Ya, daftar ekstensi bisa dibaca dari luar halaman |
+
+## Untuk tes, ujian, atau seleksi kerja
+
+**Jangan jalankan ekstensi ini selama tes berlangsung.** Ia **tidak** dibuat untuk mengelabui pengawas: tidak
+menyembunyikan diri dari aplikasi proctoring, tidak memalsukan deteksi pindah halaman, dan tidak membuka blokir
+salin-tempel. Itu disengaja. Memakai alat untuk menipu pengawas ujian adalah pelanggaran integritas (academic
+dishonesty / proctoring circumvention) dan bisa membatalkan hasil atau berakibat sanksi.
+
+Cara aman yang tidak melanggar aturan: buat profil browser baru tanpa ekstensi dan tanpa akun lain, buka hanya
+halaman tes, izinkan hanya yang memang diwajibkan, lalu cabut izinnya setelah selesai. Kosongkan clipboard dari
+data sensitif. Untuk tahu data apa yang disimpan sebuah situs, minta langsung ke penyelenggara; UU PDP (UU 27/2022)
+memberi hak itu.
+
+## Batas
+
+- Ukuran terkirim dihitung dari isi dan query, tanpa header. Ukuran diterima bisa kurang bila server lintas
+  asal tidak menyebut `Content-Length`.
+- Isi pesan WebSocket tidak terbaca, hanya pembukaan koneksinya.
+- Kamera dan mikrofon terdeteksi bila alirannya dipasang ke elemen `<video>` atau `<audio>`.
+- "Ada di kode" berarti kemampuan itu ditulis di skrip, bukan bukti sedang dijalankan.
+- Nama kolom kiriman hanya dibaca di tingkat teratas, jadi "belum terlihat terkirim" bukan bukti tidak dikirim.
+- "Tidak terlihat" berlaku saat dipindai. Halaman bisa memasang pemantau belakangan, jadi pindai ulang bila perlu.
+- Auto-sembunyi saat rekam hanya berlaku untuk perekaman lewat browser. Tangkapan layar dan perekam di luar
+  browser tidak terbaca — pakai Mode aman.
+
+## Uji
+
+`npm test` — 15 tes logika tanpa dependensi. Pengujian di browser sungguhan ada di luar repo ini.
