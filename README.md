@@ -1,174 +1,182 @@
 # Watcher
 
-Ekstensi untuk browser berbasis Chromium (Brave, Chrome, Edge, Manifest V3): panel melayang yang menunjukkan
-apa yang **dipakai, dikirim, diterima, dan dipantau** halaman yang sedang kamu buka. Samar saat dibiarkan,
-tegas saat disentuh kursor. Diuji langsung di Brave dan untuk aplikasi Google Apps Script (`script.google.com`).
+**English** · [Bahasa Indonesia](README.id.md)
 
-Tujuannya kesadaran: melihat akses, kemampuan, dan pemantauan sebuah halaman. Sifatnya hanya membaca — tidak
-mengubah atau memalsukan apa pun di situs. Satu-satunya tindakan adalah tombol **Blokir izin**, yang memakai
-pengaturan izin browser dan terlihat situs sebagai penolakan biasa.
+A Chromium browser extension (Brave, Chrome, Edge, Manifest V3): a floating panel that shows what the page
+you're on **uses, sends, receives, and monitors**. Faint when left alone, bold when you touch it with the
+cursor. Tested directly in Brave and against Google Apps Script apps (`script.google.com`).
 
-## Pasang
+Its purpose is awareness: seeing a page's access, capabilities, and monitoring. It only reads — it does not
+change or fake anything on the site. The only action is the **Block permissions** button, which uses the
+browser's own permission settings and looks to the site like an ordinary denial.
 
-1. Buka `brave://extensions` (atau `chrome://extensions`, `edge://extensions`).
-2. Nyalakan **Mode pengembang**.
-3. Klik **Muat yang belum dikemas**, pilih folder ini.
-4. Muat ulang tab yang sudah terbuka.
+## Install
 
-## Pakai
+1. Open `brave://extensions` (or `chrome://extensions`, `edge://extensions`).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and pick this folder.
+4. Reload any tabs that are already open.
 
-- Sentuh panel: warna muncul dan angka menebal. Klik: buka rincian. Seret: pindahkan.
-- `Alt+Shift+W`: tampilkan atau sembunyikan panel di tab ini.
-- `Alt+Shift+X`: **matikan darurat** — panel hilang dan data tab ini dihapus dari memori.
-- Ikon ekstensi: atur kejelasan, pilih **Mode aman** (tanpa jejak di halaman), **Tampilan saja**, preset
-  **Semi-Formal**, sembunyi-saat-rekam, sembunyikan per situs, atau tombol matikan-dan-hapus.
-- **Pindai fungsi halaman**: membaca event listener dan kemampuan yang ada di kode, menembus bingkai
-  lintas asal seperti aplikasi Apps Script.
-- Tab **Aktif** punya daftar **Dibatasi atau dikunci halaman**: klik kanan, salin-tempel, pintasan keyboard,
-  seleksi teks, dan penjaga saat menutup atau refresh — supaya langsung terlihat apa yang dikunci selama tes.
+## Use
 
-## Tab Akses: apa yang bisa mereka ketahui
+- Touch the panel: colors appear and the numbers bolden. Click: open details. Drag: move it.
+- `Alt+Shift+W`: show or hide the panel in this tab.
+- `Alt+Shift+X`: **emergency off** — the panel disappears and this tab's data is wiped from memory.
+- Extension icon: adjust clarity, pick **Safe mode** (no trace on the page), **Display-only**, the
+  **Semi-Formal** preset, hide-while-recording, hide per site, or the wipe-and-off button.
+- **Scan page functions**: reads the page's event listeners and the capabilities present in its code,
+  reaching into cross-origin frames such as Apps Script apps.
+- The **Active** tab has a **Restricted or locked by the page** list: right-click, copy-paste, keyboard
+  shortcuts, text selection, and the guard on close or refresh — so you can see at a glance what's locked
+  during a test.
 
-36 butir dalam empat tingkat. Tekan **Pindai fungsi halaman** dulu supaya status pemantauan terisi — kecuali
-**seleksi teks dimatikan**, yang terbaca langsung dari gaya halaman tanpa perlu pindai.
+## Access tab: what they can learn
 
-| Tingkat | Isi |
+36 items across four tiers. Press **Scan page functions** first so the monitoring statuses fill in — except
+**text selection disabled**, which is read straight from the page's styles without a scan.
+
+| Tier | Contents |
 | --- | --- |
-| Konservatif | Meninggalkan halaman, sisa waktu, jawaban, nomor tes, nama, email, posisi, blokir klik kanan, salin-tempel, pintasan keyboard (Ctrl+C/V/P/U), seleksi teks dimatikan |
-| Moderat | Ketikan, klik, gerak mouse, teks tempelan, lama tiap soal, browser dan OS, ukuran layar, bahasa, zona waktu |
-| Maksimal | Lokasi, isi clipboard, berkas, kamera, mikrofon, rekam layar |
-| Jendela dan kursor | Ukuran jendela, skala/zoom, layar penuh, jendela diperkecil, kursor keluar halaman, posisi kursor di luar, posisi jendela, jumlah layar, diam, tangkapan/rekaman layar |
+| Conservative | Leaving the page, time remaining, answers, test number, name, email, position, blocking right-click, copy-paste, keyboard shortcuts (Ctrl+C/V/P/U), text selection disabled |
+| Moderate | Typing, clicks, mouse movement, pasted text, time per question, browser and OS, screen size, language, time zone |
+| Maximum | Location, clipboard contents, files, camera, microphone, screen recording |
+| Window and cursor | Window size, scale/zoom, fullscreen, window minimized, cursor leaving the page, cursor position outside, window position, screen count, idle, screen capture/recording |
 
-| Status | Arti |
+| Status | Meaning |
 | --- | --- |
-| Sedang dipakai, Diizinkan, Terkirim | Terbukti sekarang |
-| Dipantau, Diblokir halaman | Ada pendengar event di halaman |
-| Ada di kode | Disebut di kode, belum tentu dijalankan |
-| Bisa | Situs mana pun bisa, tanpa izin |
-| Harus minta izin, Kamu yang memilih | Butuh persetujuanmu |
-| Tertutup | Izin ditolak lewat browser |
-| Tidak bisa | Mustahil dibaca dari dalam browser |
+| In use, Allowed, Sent | Proven right now |
+| Monitored, Blocked by page | An event listener is present on the page |
+| In the code | Mentioned in the code, not necessarily run |
+| Possible | Any site can, without permission |
+| Needs permission, You choose | Requires your consent |
+| Denied | Permission refused through the browser |
+| Not possible | Cannot be read from inside the browser |
 
-Untuk **Apps Script**, aplikasi berjalan di bingkai di dalam bingkai milik Google, jadi izin yang dipakai adalah
-izin **bingkainya**, bukan halaman `script.google.com` di luarnya. Watcher membaca izin tiap bingkai dan
-memakai yang berlaku untuk aplikasi.
+For **Apps Script**, the app runs in a frame inside a Google-owned frame, so the permissions that apply are
+the **frame's**, not those of the outer `script.google.com` page. Watcher reads each frame's permissions and
+uses the ones that apply to the app.
 
-**Blokir izin di situs ini** menolak kamera, mikrofon, lokasi, notifikasi, dan clipboard. Kalau situs mewajibkan
-salah satunya, fiturnya tidak jalan. Rekam layar dan berkas selalu menunggu pilihanmu, jadi tidak perlu diblokir.
+**Block permissions on this site** denies camera, microphone, location, notifications, and clipboard. If the
+site requires one of them, that feature won't work. Screen recording and files always wait for your choice,
+so they don't need blocking.
 
-## Jendela, kursor, dan tangkapan layar
+## Window, cursor, and screen capture
 
-- **Ukuran, skala/zoom, layar penuh, posisi jendela** terbaca situs mana pun tanpa izin. Layar penuh lewat
-  F11 tetap terbaca dari perubahan ukuran jendela. Skala adalah satu angka gabungan zoom halaman dan skala Windows.
-- **Kursor keluar halaman** terbaca. **Posisi kursor saat di luar halaman tidak terbaca**, kecuali kamu menahan
-  tombol mouse sambil menyeret.
-- **Jendela diperkecil** dan **pindah tab** terbaca sama, lewat Page Visibility.
+- **Size, scale/zoom, fullscreen, window position** are readable by any site without permission. Fullscreen
+  via F11 is still read from the window-size change. Scale is a single number combining page zoom and Windows
+  scaling.
+- **Cursor leaving the page** is readable. **The cursor's position while outside the page is not**, unless you
+  hold a mouse button while dragging.
+- **Window minimized** and **tab switching** read the same way, via the Page Visibility API.
 
-## Agar panel tidak ikut terpotret
+## Keeping the panel out of screenshots
 
-Kalau layar direkam **lewat browser** (`getDisplayMedia`) dan Watcher mendeteksinya, panel otomatis disembunyikan,
-dan muncul lagi saat perekaman berhenti. Pintasan `Alt+Shift+W` tetap bisa memaksa tampil kalau kamu mau.
+If the screen is recorded **through the browser** (`getDisplayMedia`) and Watcher detects it, the panel is
+hidden automatically and reappears when recording stops. The `Alt+Shift+W` shortcut can still force it to show
+if you want.
 
-Tetapi ada batas yang jujur: **tombol Print Screen, perekam layar, dan aplikasi pengawas di luar browser tidak
-bisa dideteksi ekstensi mana pun.** Kalau mereka memotret, apa pun yang tampil di layar — termasuk panel — ikut
-terpotret, dan tidak ada ekstensi yang bisa mencegahnya. Satu-satunya cara yang pasti aman: pakai **Mode aman**
-(ikon ekstensi → *hanya di sini*), yang tidak menggambar apa pun di halaman. Lihat rincian di tab Akses.
+But there's an honest limit: **the Print Screen key, screen recorders, and monitoring apps outside the browser
+cannot be detected by any extension.** If they capture, whatever is on screen — the panel included — is
+captured too, and no extension can prevent it. The only sure way: use **Safe mode** (extension icon →
+*here only*), which draws nothing on the page. See the details in the Access tab.
 
-## Mode aman, tampilan-saja, dan matikan darurat
+## Safe mode, display-only, and emergency off
 
-Semua ini kamu kendalikan sendiri. Tidak ada yang berjalan otomatis untuk "menghindari ketahuan".
+These are all under your own control. Nothing runs automatically to "avoid being caught."
 
-- **Mode aman** (ikon ekstensi → *hanya di sini*): tidak menggambar apa pun di halaman. Satu-satunya cara
-  yang pasti menjaga panel keluar dari tangkapan layar, dan halaman tidak melihat elemen tambahan apa pun.
-- **Tampilan saja** (click-through): panel tetap tampil dan jelas, tapi `pointer-events: none` — klik dan
-  hover diteruskan ke halaman, panel tidak bisa diklik atau diseret. Rincian terbuka otomatis supaya terbaca
-  tanpa disentuh. Ini pilihan tampilan, **bukan** penyamaran: elemennya tetap ada dan tetap kelihatan.
-- **Semi-Formal**: preset yang menyalakan overlay + tampilan-saja + sembunyi-saat-rekam + kejelasan rendah.
-- **Matikan darurat** (`Alt+Shift+X` atau tombol di popup): panel hilang seketika, data tab ini (log, host)
-  dihapus dari memori, dan pengumpulan berhenti sampai kamu muat ulang halaman atau menyalakannya lagi
-  dengan `Alt+Shift+W`.
+- **Safe mode** (extension icon → *here only*): draws nothing on the page. The only sure way to keep the panel
+  out of screenshots, and the page sees no extra element at all.
+- **Display-only** (click-through): the panel stays visible and clear, but `pointer-events: none` — clicks and
+  hover pass through to the page, and the panel can't be clicked or dragged. Details open automatically so
+  they're readable without touching. This is a display choice, **not** concealment: the element is still there
+  and still visible.
+- **Semi-Formal**: a preset that turns on overlay + display-only + hide-while-recording + low clarity.
+- **Emergency off** (`Alt+Shift+X` or the popup button): the panel disappears instantly, this tab's data (log,
+  hosts) is wiped from memory, and collection stops until you reload the page or turn it back on with
+  `Alt+Shift+W`.
 
-**Yang sengaja tidak ada:** tidak ada mode yang otomatis mendeteksi "kita berpotensi ketahuan" lalu
-menghapus jejak untuk menipu pengawas. Itu di luar tujuan alat ini, dan lagi pula tidak mungkin: aplikasi
-proctoring atau pengelola perangkat yang berjalan **di luar browser** tetap bisa melihat daftar ekstensi, dan
-tangkapan layar merekam apa pun yang ada di layar. Satu-satunya cara yang benar-benar bersih saat ujian adalah
-**tidak memasang ekstensi apa pun** — pakai profil Brave baru yang kosong.
+**Deliberately absent:** there is no mode that automatically detects "we might be caught" and then wipes traces
+to deceive a proctor. That's outside this tool's purpose, and it's impossible anyway: proctoring or
+device-management apps running **outside the browser** can still see the list of extensions, and screenshots
+capture whatever is on screen. The only truly clean way during an exam is to **install no extensions at all** —
+use a fresh, empty Brave profile.
 
-## Lab: buktikan sendiri
+## Lab: see for yourself
 
 ```
 npm run lab
 ```
 
-- `http://localhost:4173` — halaman yang berperan sebagai situs biasa, mencoba ke-34 kemampuan, lalu menulis
-  **Berhasil** atau **Gagal**.
-- `http://localhost:4173/gas` — versi yang dibungkus bingkai lintas asal ber-sandbox, meniru susunan Apps Script,
-  untuk menguji pindai menembus bingkai.
+- `http://localhost:4173` — a page that plays the role of an ordinary site, tries all 36 capabilities, then
+  writes **Success** or **Failed**.
+- `http://localhost:4173/gas` — a version wrapped in a sandboxed cross-origin frame, mimicking the Apps Script
+  layout, to test scanning through frames.
 
-Server hanya menerima koneksi dari komputer ini, dan CSP melarang halaman mengirim data ke mana pun.
+The server only accepts connections from this computer, and a CSP forbids the page from sending data anywhere.
 
-Untuk menguji di `script.google.com` yang sungguhan, pakai akunmu sendiri:
+To test against the real `script.google.com`, use your own account:
 
 ```
 npm run lab:gas
 ```
 
-Lalu buat proyek Apps Script baru, salin `lab/apps-script/Code.gs` dan `lab/apps-script/Index.html` yang
-dihasilkan, **Deploy › Web app**, dan buka URL-nya. Tidak membaca akun, tidak menyimpan, tidak mengirim hasil.
+Then create a new Apps Script project, copy the generated `lab/apps-script/Code.gs` and
+`lab/apps-script/Index.html`, **Deploy › Web app**, and open the URL. It reads no account, stores nothing,
+sends no results.
 
-## Apa yang dibaca
+## What it reads
 
-| Bagian | Sumber |
+| Part | Source |
 | --- | --- |
-| Terkirim, diterima, log | `chrome.webRequest`, di luar halaman |
-| Kamera, mikrofon, layar, izin, penyimpanan, jendela | keadaan DOM dan izin, dari isolated world |
-| Yang didengarkan halaman, isi kode, izin tiap bingkai | `chrome.debugger`, hanya saat tombol pindai ditekan |
-| Pelacak | daftar ringkas di `src/trackers.js` |
+| Sent, received, log | `chrome.webRequest`, outside the page |
+| Camera, microphone, screen, permissions, storage, window | DOM and permission state, from the isolated world |
+| What the page listens to, code contents, per-frame permissions | `chrome.debugger`, only when the scan button is pressed |
+| Trackers | a short list in `src/trackers.js` |
 
-Yang dicatat hanya ukuran, host, jalur, dan **nama** kolom. Nilainya tidak disimpan. Data hidup di memori
-browser (`storage.session`), hilang saat browser ditutup, dan tidak dikirim ke mana pun.
+Only sizes, hosts, paths, and field **names** are recorded. Values are not stored. Data lives in browser memory
+(`storage.session`), is gone when the browser closes, and is sent nowhere.
 
-## Seberapa terlihat oleh situs
+## How visible it is to sites
 
-Tidak ada ekstensi yang bisa dijamin 100% tak terdeteksi. Ini keadaan sebenarnya:
+No extension can be guaranteed 100% undetectable. Here's the real state:
 
-| Hal | Terlihat situs? |
+| Thing | Visible to the site? |
 | --- | --- |
-| Berkas dan ID ekstensi | Tidak, tidak ada `web_accessible_resources` |
-| Fungsi browser yang ditambal, variabel global | Tidak ada |
-| Permintaan jaringan tambahan | Tidak ada |
-| **Mode aman** (*hanya di sini*) | Tidak ada elemen apa pun di DOM |
-| Mode **Di atas halaman** | Ya: satu `<div popover>` kosong di `<html>`. Isinya tertutup, keberadaannya tidak |
-| Tombol pindai | Ya: bilah debug browser memicu satu event `resize` |
-| Rekaman atau berbagi layar lewat browser | Panel disembunyikan otomatis |
-| Admin perangkat, aplikasi ujian, ekstensi pengawas | Ya, daftar ekstensi bisa dibaca dari luar halaman |
+| Extension files and ID | No, there are no `web_accessible_resources` |
+| Patched browser functions, global variables | None |
+| Extra network requests | None |
+| **Safe mode** (*here only*) | No element in the DOM at all |
+| **Over the page** mode | Yes: one empty `<div popover>` on `<html>`. Its contents are closed, its existence is not |
+| Scan button | Yes: the browser's debug bar triggers one `resize` event |
+| Recording or screen sharing through the browser | The panel is hidden automatically |
+| Device admin, exam apps, monitoring extensions | Yes, the extension list can be read from outside the page |
 
-## Untuk tes, ujian, atau seleksi kerja
+## For tests, exams, or job screening
 
-**Jangan jalankan ekstensi ini selama tes berlangsung.** Ia **tidak** dibuat untuk mengelabui pengawas: tidak
-menyembunyikan diri dari aplikasi proctoring, tidak memalsukan deteksi pindah halaman, dan tidak membuka blokir
-salin-tempel. Itu disengaja. Memakai alat untuk menipu pengawas ujian adalah pelanggaran integritas (academic
-dishonesty / proctoring circumvention) dan bisa membatalkan hasil atau berakibat sanksi.
+**Do not run this extension while a test is in progress.** It is **not** built to deceive a proctor: it does
+not hide itself from proctoring apps, does not fake page-leave detection, and does not unblock copy-paste. That
+is deliberate. Using a tool to deceive an exam proctor is an integrity violation (academic dishonesty /
+proctoring circumvention) and can void your results or lead to sanctions.
 
-Cara aman yang tidak melanggar aturan: buat profil browser baru tanpa ekstensi dan tanpa akun lain, buka hanya
-halaman tes, izinkan hanya yang memang diwajibkan, lalu cabut izinnya setelah selesai. Kosongkan clipboard dari
-data sensitif. Untuk tahu data apa yang disimpan sebuah situs, minta langsung ke penyelenggara; UU PDP (UU 27/2022)
-memberi hak itu.
+The safe, rule-abiding way: create a fresh browser profile with no extensions and no other accounts, open only
+the test page, allow only what is actually required, then revoke those permissions afterward. Clear sensitive
+data from the clipboard. To find out what data a site stores, ask the organizer directly; Indonesia's PDP law
+(Law 27/2022) gives you that right.
 
-## Batas
+## Limits
 
-- Ukuran terkirim dihitung dari isi dan query, tanpa header. Ukuran diterima bisa kurang bila server lintas
-  asal tidak menyebut `Content-Length`.
-- Isi pesan WebSocket tidak terbaca, hanya pembukaan koneksinya.
-- Kamera dan mikrofon terdeteksi bila alirannya dipasang ke elemen `<video>` atau `<audio>`.
-- "Ada di kode" berarti kemampuan itu ditulis di skrip, bukan bukti sedang dijalankan.
-- Nama kolom kiriman hanya dibaca di tingkat teratas, jadi "belum terlihat terkirim" bukan bukti tidak dikirim.
-- "Tidak terlihat" berlaku saat dipindai. Halaman bisa memasang pemantau belakangan, jadi pindai ulang bila perlu.
-- Auto-sembunyi saat rekam hanya berlaku untuk perekaman lewat browser. Tangkapan layar dan perekam di luar
-  browser tidak terbaca — pakai Mode aman.
+- Sent size is counted from the body and query, without headers. Received size may fall short when a
+  cross-origin server doesn't state `Content-Length`.
+- WebSocket message contents are not read, only the connection opening.
+- Camera and microphone are detected when their stream is attached to a `<video>` or `<audio>` element.
+- "In the code" means the capability is written in a script, not proof it is running.
+- Sent field names are read only at the top level, so "not seen sent" is not proof it wasn't sent.
+- "Not visible" holds as of the scan. A page can attach monitors later, so rescan when needed.
+- Hide-while-recording applies only to recording through the browser. Screenshots and recorders outside the
+  browser are invisible — use Safe mode.
 
-## Uji
+## Tests
 
-`npm test` — 31 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam, tampilan-saja, izin
-per bingkai Apps Script, deteksi pintasan keyboard yang dibatalkan, dan seleksi teks yang dikunci lewat CSS.
-Emergency-off dan click-through juga diuji di Brave sungguhan (di luar repo ini).
+`npm test` — 31 dependency-free logic tests, including hide-while-recording, display-only, per-frame Apps
+Script permissions, detection of cancelled keyboard shortcuts, and text selection locked via CSS. Emergency
+off and click-through are also tested in real Brave (outside this repo).
