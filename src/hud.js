@@ -124,8 +124,7 @@
   async function apply() {
     // Saat layar sedang ditangkap lewat browser, sembunyikan panel agar tidak ikut terekam.
     // Pintasan keyboard tetap bisa memaksa tampil kalau pengguna memang mau.
-    const hide = captured && cfg.hideOnCapture;
-    const wanted = peek || (!hide && cfg.mode === 'overlay' && !cfg.off[location.origin]);
+    const wanted = WatcherView.wantPanel(cfg, { origin: location.origin, peek, captured });
     if (!wanted) { remove(); return; }
     if (!ui) {
       ui = build();

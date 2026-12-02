@@ -260,5 +260,15 @@ globalThis.WatcherView = (() => {
     return { root, bar, panel, update, render, pulse };
   }
 
-  return { css, create };
+  // Keputusan murni: haruskah panel tampil di halaman? Dipakai hud.js dan diuji terpisah.
+  // peek: pengguna memaksa lewat pintasan. captured: layar sedang direkam lewat browser.
+  function wantPanel(cfg, { origin, peek, captured }) {
+    if (peek) return true;
+    if (captured && cfg.hideOnCapture) return false;
+    if (cfg.mode !== 'overlay') return false;
+    if (cfg.off && cfg.off[origin]) return false;
+    return true;
+  }
+
+  return { css, create, wantPanel };
 })();

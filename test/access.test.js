@@ -48,6 +48,33 @@ test('Apps Script memakai izin bingkai, bukan halaman luarnya', () => {
   assert.equal(effectivePerms({ url: 'https://contoh.id/', signals }).camera, 'prompt');
 });
 
+test('izin per bingkai: lintas beberapa bingkai, yang paling permisif menang', () => {
+  const signals = { 0: { perms: { camera: 'prompt' } }, 5: { perms: { camera: 'denied' } }, 6: { perms: { camera: 'granted' } } };
+  // Apps Script: hanya bingkai dalam (5 denied, 6 granted) -> ada yang granted.
+  assert.equal(effectivePerms({ url: 'https://script.google.com/a/exec', signals }).camera, 'granted');
+});
+
+test('izin per bingkai: Apps Script tanpa bingkai dalam jatuh ke bingkai yang ada', () => {
+  const signals = { 0: { perms: { microphone: 'granted' } } };
+  assert.equal(effectivePerms({ url: 'https://script.google.com/exec', signals }).microphone, 'granted');
+});
+
+test('izin per bingkai: situs biasa memakai semua bingkai, termasuk halaman luar', () => {
+  const signals = { 0: { perms: { geolocation: 'denied' } }, 3: { perms: { geolocation: 'granted' } } };
+  assert.equal(effectivePerms({ url: 'https://toko.co.id/', signals }).geolocation, 'granted');
+});
+
+test('izin per bingkai: tanpa data izin, status kosong (bukan error)', () => {
+  assert.deepEqual(effectivePerms({ url: 'https://x/', signals: {} }), {});
+  assert.equal(buildAccess(tab()).find((g) => g.title === 'Maksimal').items.find((i) => i.label === 'Kamera').status, 'ask');
+});
+
+test('izin per bingkai menggerakkan tab Akses untuk aplikasi Apps Script', () => {
+  const s = tab({ url: 'https://script.google.com/macros/s/x/exec',
+    signals: { 0: { perms: { camera: 'prompt' }, media: [] }, 4: { perms: { camera: 'granted' }, media: [] } } });
+  assert.equal(find(buildAccess(s), 'Kamera').status, 'granted');
+});
+
 test('kursor keluar hanya dihitung di akar dokumen, bukan hover tombol', () => {
   assert.deepEqual(groupListeners([], [{ type: 'mouseleave' }], []), {});
   assert.ok(groupListeners([], [], [{ type: 'mouseleave' }]).leave);

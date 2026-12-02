@@ -145,4 +145,5 @@ memberi hak itu.
 
 ## Uji
 
-`npm test` — 15 tes logika tanpa dependensi. Pengujian di browser sungguhan ada di luar repo ini.
+`npm test` — 27 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam dan izin per bingkai
+Apps Script. Pengujian di browser sungguhan (Brave) ada di luar repo ini.
