@@ -178,7 +178,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 const GUARDED = ['camera', 'microphone', 'location', 'notifications', 'clipboard'];
 
 async function setBlocked(origin, on) {
-  if (!/^https?:/.test(origin)) throw new Error('hanya untuk situs http atau https');
+  if (!/^https?:/.test(origin)) throw new Error('only for http or https sites');
   const { blocked = [] } = await chrome.storage.local.get('blocked');
   const next = blocked.filter((o) => o !== origin);
   if (on) next.push(origin);

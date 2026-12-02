@@ -18,7 +18,7 @@
   } else {
     const p = document.createElement('p');
     p.style.cssText = 'margin:0;padding:12px';
-    p.textContent = 'Halaman ini milik browser dan tidak bisa dibaca ekstensi. Buka sebuah situs untuk mulai.';
+    p.textContent = 'This page belongs to the browser and cannot be read by extensions. Open a site to begin.';
     $('view').append(p);
   }
 
@@ -30,12 +30,12 @@
   $('off').checked = !!cfg.off[origin];
   $('off').disabled = !origin;
   $('off-now').disabled = !origin;
-  $('note2').textContent = 'Semi-Formal: panel tetap tampil dan jelas, tapi tanpa klik dan sembunyi sendiri saat layar direkam lewat browser. Matikan menghapus data tab ini dari memori; ekstensi tetap terpasang dan masih bisa dideteksi dari luar browser.';
+  $('note2').textContent = 'Semi-Formal: the panel stays visible and clear, but non-clickable and hides itself when the screen is recorded through the browser. Turning it off wipes this tab\'s data from memory; the extension stays installed and can still be detected from outside the browser.';
 
   function hint() {
     $('hint').textContent = $('mode').value === 'popup'
-      ? 'Mode aman: tidak ada apa pun yang digambar di halaman, jadi tidak bisa ikut terpotret dan halaman tidak melihat elemen tambahan.'
-      : 'Panel digambar di atas halaman, jadi bisa ikut terpotret kalau layar direkam. Tangkapan layar Windows dan aplikasi perekam di luar browser tidak bisa dicegah ekstensi mana pun.';
+      ? 'Safe mode: nothing is drawn on the page, so it can\'t be captured and the page sees no extra element.'
+      : 'The panel is drawn over the page, so it can be captured if the screen is recorded. Windows screenshots and recorder apps outside the browser can\'t be prevented by any extension.';
   }
   hint();
 

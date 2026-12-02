@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Watcher",
   "version": "1.3.0",
-  "description": "Panel transparan yang menunjukkan apa yang dipakai, dikirim, diterima, dan dipantau halaman yang sedang kamu buka.",
+  "description": "A translucent panel that shows what the page you're on uses, sends, receives, and monitors.",
   "minimum_chrome_version": "125",
   "permissions": ["storage", "webRequest", "debugger", "contentSettings"],
   "host_permissions": ["<all_urls>"],
@@ -26,11 +26,11 @@
   "commands": {
     "toggle-hud": {
       "suggested_key": { "default": "Alt+Shift+W" },
-      "description": "Tampilkan atau sembunyikan panel"
+      "description": "Show or hide the panel"
     },
     "emergency-off": {
       "suggested_key": { "default": "Alt+Shift+X" },
-      "description": "Matikan panel dan hapus data tab ini dari memori"
+      "description": "Turn off the panel and wipe this tab's data from memory"
     }
   }
 }

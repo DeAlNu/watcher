@@ -41,8 +41,8 @@ const LIST = {
 };
 
 export const CATEGORY_LABEL = {
-  replay: 'perekam sesi', analytics: 'analitik', ads: 'iklan',
-  errors: 'pelacak galat', fingerprint: 'pengenal perangkat'
+  replay: 'session recorder', analytics: 'analytics', ads: 'ads',
+  errors: 'error tracker', fingerprint: 'device fingerprint'
 };
 
 const INDEX = new Map();

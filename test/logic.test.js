@@ -36,7 +36,7 @@ test('blur pada kolom input tidak dianggap memantau pindah jendela', () => {
 });
 
 test('kemampuan dikenali dari kode', () => {
-  assert.deepEqual(matchCode('navigator.mediaDevices.getUserMedia({video:true})'), ['Kamera atau mikrofon']);
+  assert.deepEqual(matchCode('navigator.mediaDevices.getUserMedia({video:true})'), ['Camera or microphone']);
   assert.deepEqual(matchCode('const a = 1'), []);
 });
 
@@ -55,7 +55,7 @@ test('daftar pembatasan: event dibatalkan, seleksi dikunci, penjaga keluar', () 
   s.signals[0] = { noSelect: true };
   s.scan = { listeners: { exit: { beforeunload: 1 } }, blocks: ['contextmenu', 'copy', 'paste', 'keydown'], reads: [], code: [], at: 1 };
   const r = buildInsight(s).restricting.map((x) => x.label);
-  assert.deepEqual(r, ['Klik kanan', 'Salin-tempel', 'Pintasan keyboard', 'Seleksi teks', 'Menutup atau refresh']);
+  assert.deepEqual(r, ['Right-click', 'Copy-paste', 'Keyboard shortcuts', 'Text selection', 'Close or refresh']);
   assert.ok(buildInsight(base()).restricting.length === 0);
 });
 

@@ -14,22 +14,22 @@ test('semua butir daftar ada', () => {
 
 test('tanpa pindai, hasil tidak ditebak', () => {
   const g = buildAccess(tab());
-  for (const l of ['Meninggalkan halaman', 'Klik kanan', 'Ketikan']) assert.equal(find(g, l).status, 'unknown');
+  for (const l of ['Leaving the page', 'Right-click', 'Typing']) assert.equal(find(g, l).status, 'unknown');
 });
 
 test('izin mengikuti keadaan browser', () => {
   const g = buildAccess(tab({ signals: { 0: { media: ['camera'], perms: { geolocation: 'denied', 'clipboard-read': 'granted', microphone: 'prompt' } } } }));
-  assert.equal(find(g, 'Lokasi').status, 'denied');
-  assert.equal(find(g, 'Isi clipboard').status, 'granted');
-  assert.equal(find(g, 'Mikrofon').status, 'ask');
-  assert.equal(find(g, 'Kamera').status, 'active');
+  assert.equal(find(g, 'Location').status, 'denied');
+  assert.equal(find(g, 'Clipboard contents').status, 'granted');
+  assert.equal(find(g, 'Microphone').status, 'ask');
+  assert.equal(find(g, 'Camera').status, 'active');
 });
 
 test('kolom terkirim dikenali dari namanya, host tidak dianggap nama orang', () => {
   const g = buildAccess(tab({ log: [{ keys: ['full_name', 'email'], query: ['posisi'] }] }));
-  assert.equal(find(g, 'Nama').status, 'sent');
-  assert.equal(find(g, 'Posisi').status, 'sent');
-  assert.equal(find(g, 'Jawaban').status, 'can');
+  assert.equal(find(g, 'Name').status, 'sent');
+  assert.equal(find(g, 'Position').status, 'sent');
+  assert.equal(find(g, 'Answers').status, 'can');
 });
 
 test('blokir klik kanan dibedakan dari sekadar didengarkan', () => {
@@ -46,15 +46,15 @@ test('pintasan keyboard yang dibatalkan ikut terbaca sebagai blokir', () => {
   ]);
   assert.deepEqual(blocks, ['keydown']);
   const g = buildAccess(tab({ scan: { listeners: { keyboard: { keydown: 1 } }, blocks, reads: [] } }));
-  assert.equal(find(g, 'Pintasan keyboard').status, 'block');
+  assert.equal(find(g, 'Keyboard shortcuts').status, 'block');
 });
 
 test('seleksi teks dimatikan lewat CSS terbaca tanpa pindai', () => {
   const g = buildAccess(tab({ signals: { 0: { noSelect: true } } }));
-  assert.equal(find(g, 'Seleksi teks').status, 'block');
+  assert.equal(find(g, 'Text selection').status, 'block');
   // Apps Script: sinyal dari bingkai dalam pun terhitung.
   const inner = buildAccess(tab({ url: 'https://script.google.com/exec', signals: { 0: {}, 4: { noSelect: true } } }));
-  assert.equal(find(inner, 'Seleksi teks').status, 'block');
+  assert.equal(find(inner, 'Text selection').status, 'block');
 });
 
 test('pembacaan data dikenali dari kode', () => {
@@ -85,13 +85,13 @@ test('izin per bingkai: situs biasa memakai semua bingkai, termasuk halaman luar
 
 test('izin per bingkai: tanpa data izin, status kosong (bukan error)', () => {
   assert.deepEqual(effectivePerms({ url: 'https://x/', signals: {} }), {});
-  assert.equal(buildAccess(tab()).find((g) => g.title === 'Maksimal').items.find((i) => i.label === 'Kamera').status, 'ask');
+  assert.equal(buildAccess(tab()).find((g) => g.title === 'Maximum').items.find((i) => i.label === 'Camera').status, 'ask');
 });
 
 test('izin per bingkai menggerakkan tab Akses untuk aplikasi Apps Script', () => {
   const s = tab({ url: 'https://script.google.com/macros/s/x/exec',
     signals: { 0: { perms: { camera: 'prompt' }, media: [] }, 4: { perms: { camera: 'granted' }, media: [] } } });
-  assert.equal(find(buildAccess(s), 'Kamera').status, 'granted');
+  assert.equal(find(buildAccess(s), 'Camera').status, 'granted');
 });
 
 test('kursor keluar hanya dihitung di akar dokumen, bukan hover tombol', () => {

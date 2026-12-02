@@ -63,7 +63,7 @@ test('insight menandai capture saat berbagi layar lewat browser berjalan', () =>
 });
 
 test('tab Akses: tangkapan layar aktif vs tak terbaca dari luar browser', () => {
-  const win = (s) => s.find((g) => g.title === 'Jendela dan kursor').items.find((i) => i.label === 'Tangkapan atau rekaman layar');
+  const win = (s) => s.find((g) => g.title === 'Window and cursor').items.find((i) => i.label === 'Screen capture or recording');
   assert.equal(win(buildAccess(base(screenFrame(['screen'])))).status, 'active');
   assert.equal(win(buildAccess(base())).status, 'cannot');
 });

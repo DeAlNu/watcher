@@ -21,21 +21,21 @@ const WINDOW_ONLY = new Set(['blur', 'focus']);
 const ROOT_ONLY = new Set(GROUPS.leave);
 
 const CODE = [
-  ['Kamera atau mikrofon', /\bgetUserMedia\b/],
-  ['Berbagi layar', /\bgetDisplayMedia\b/],
-  ['Rekam media', /\bnew MediaRecorder\b/],
-  ['Baca clipboard', /\bclipboard\s*\.\s*read(Text)?\s*\(/],
-  ['Lokasi', /\bgeolocation\s*\.\s*(getCurrentPosition|watchPosition)\b/],
-  ['Daftar perangkat', /\benumerateDevices\b/],
-  ['Info banyak layar', /\bgetScreenDetails\b/],
-  ['Deteksi pengguna diam', /\bIdleDetector\b/],
-  ['Sidik jari canvas', /\btoDataURL\b[\s\S]{0,4000}\b(fillText|measureText)\b|\b(fillText|measureText)\b[\s\S]{0,4000}\btoDataURL\b/],
-  ['Sidik jari WebGL', /\bWEBGL_debug_renderer_info\b/],
-  ['Sidik jari audio', /\bOfflineAudioContext\b/],
-  ['Koneksi langsung (WebRTC)', /\bRTCPeerConnection\b/],
-  ['Kirim saat keluar (beacon)', /\bsendBeacon\b/],
-  ['Koneksi WebSocket', /\bnew WebSocket\b/],
-  ['Panggilan server Apps Script', /\bgoogle\s*\.\s*script\s*\.\s*run\b/]
+  ['Camera or microphone', /\bgetUserMedia\b/],
+  ['Screen share', /\bgetDisplayMedia\b/],
+  ['Media recording', /\bnew MediaRecorder\b/],
+  ['Clipboard read', /\bclipboard\s*\.\s*read(Text)?\s*\(/],
+  ['Location', /\bgeolocation\s*\.\s*(getCurrentPosition|watchPosition)\b/],
+  ['Device list', /\benumerateDevices\b/],
+  ['Multi-screen info', /\bgetScreenDetails\b/],
+  ['Idle detection', /\bIdleDetector\b/],
+  ['Canvas fingerprint', /\btoDataURL\b[\s\S]{0,4000}\b(fillText|measureText)\b|\b(fillText|measureText)\b[\s\S]{0,4000}\btoDataURL\b/],
+  ['WebGL fingerprint', /\bWEBGL_debug_renderer_info\b/],
+  ['Audio fingerprint', /\bOfflineAudioContext\b/],
+  ['Direct connection (WebRTC)', /\bRTCPeerConnection\b/],
+  ['Send on exit (beacon)', /\bsendBeacon\b/],
+  ['WebSocket connection', /\bnew WebSocket\b/],
+  ['Apps Script server call', /\bgoogle\s*\.\s*script\s*\.\s*run\b/]
 ];
 
 // Untuk tab Akses: data apa yang disebut kode, termasuk yang tidak butuh izin.
@@ -134,7 +134,7 @@ async function scanSession(send, ownSource, note) {
         if (id) root.push(...await listenersOf(id));
       }
       const { outerHTML } = await send('DOM.getOuterHTML', { backendNodeId: doc.backendNodeId });
-      note(outerHTML, 'kode di halaman');
+      note(outerHTML, 'page code');
     } catch { /* bingkai hilang di tengah pindai */ }
   }
   const deep = await listenersOf(await resolve(top.backendNodeId), true);
@@ -225,5 +225,5 @@ export async function scanTab(tabId) {
 }
 
 function hostOf(url) {
-  try { return new URL(url).host || 'kode di halaman'; } catch { return 'kode di halaman'; }
+  try { return new URL(url).host || 'page code'; } catch { return 'page code'; }
 }

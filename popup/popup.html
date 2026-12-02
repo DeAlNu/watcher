@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <title>Watcher</title>
@@ -24,28 +24,28 @@
 <body>
   <div id="view"></div>
   <form>
-    <label>Tampilkan rincian
+    <label>Show details
       <select id="mode">
-        <option value="overlay">Di atas halaman</option>
-        <option value="popup">Mode aman: hanya di sini, tanpa jejak di halaman</option>
+        <option value="overlay">Over the page</option>
+        <option value="popup">Safe mode: here only, no trace on the page</option>
       </select>
     </label>
-    <label>Kejelasan saat tidak disentuh
+    <label>Clarity when untouched
       <input id="faint" type="range" min="0.08" max="0.7" step="0.02">
     </label>
-    <label>Sembunyikan panel saat layar ditangkap lewat browser
+    <label>Hide the panel when the screen is captured through the browser
       <input id="cap" type="checkbox">
     </label>
-    <label>Tampilan saja: panel tidak bisa diklik, klik diteruskan ke halaman
+    <label>Display only: the panel can't be clicked, clicks pass through to the page
       <input id="through" type="checkbox">
     </label>
-    <label>Sembunyikan panel di situs ini
+    <label>Hide the panel on this site
       <input id="off" type="checkbox">
     </label>
     <p id="hint"></p>
     <div class="acts">
       <button id="preset" type="button">Semi-Formal</button>
-      <button id="off-now" type="button">Matikan &amp; hapus data tab</button>
+      <button id="off-now" type="button">Turn off &amp; wipe tab data</button>
     </div>
     <p id="note2"></p>
   </form>

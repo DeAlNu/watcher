@@ -1,4 +1,4 @@
-// Tampilan bersama untuk panel di halaman (hud.js) dan popup. Semua teks lewat textContent.
+// Shared view for the in-page panel (hud.js) and the popup. All text goes through textContent.
 globalThis.WatcherView = (() => {
   const css = `
     .w { --ink:#16212e; --raise:#213144; --line:#34485e; --text:#eef3f8; --soft:#a9b9c9;
@@ -66,9 +66,9 @@ globalThis.WatcherView = (() => {
   const size = (b) => {
     if (b < 1024) return `${b} B`;
     const [v, u] = b < 1048576 ? [b / 1024, 'KB'] : [b / 1048576, 'MB'];
-    return `${v.toLocaleString('id-ID', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${u}`;
+    return `${v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 1 : 0 })} ${u}`;
   };
-  const clock = (t) => new Date(t).toLocaleTimeString('id-ID', { hour12: false }).replaceAll('.', ':');
+  const clock = (t) => new Date(t).toLocaleTimeString('en-GB', { hour12: false });
   const row = (item) => {
     const r = el('div', 'row');
     r.append(el('span', '', item.label), el('span', '', item.detail));
@@ -76,8 +76,8 @@ globalThis.WatcherView = (() => {
   };
 
   const TYPE = {
-    main_frame: 'halaman', sub_frame: 'bingkai', stylesheet: 'gaya', script: 'skrip', image: 'gambar', font: 'huruf',
-    xmlhttprequest: 'data', ping: 'beacon', media: 'media', websocket: 'WebSocket', csp_report: 'laporan CSP', other: 'lain'
+    main_frame: 'page', sub_frame: 'frame', stylesheet: 'style', script: 'script', image: 'image', font: 'font',
+    xmlhttprequest: 'data', ping: 'beacon', media: 'media', websocket: 'WebSocket', csp_report: 'CSP report', other: 'other'
   };
 
   function create({ onScan, onBlock, withBar }) {
@@ -86,7 +86,7 @@ globalThis.WatcherView = (() => {
 
     const bar = el('button', 'bar');
     bar.type = 'button';
-    bar.setAttribute('aria-label', 'Buka atau tutup rincian Watcher');
+    bar.setAttribute('aria-label', 'Open or close Watcher details');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 58 20');
     svg.setAttribute('aria-hidden', 'true');
@@ -103,15 +103,15 @@ globalThis.WatcherView = (() => {
       return v;
     };
     bar.append(el('i', 'live'), svg);
-    const vSent = stat('s', 'terkirim');
-    const vRecv = stat('r', 'diterima');
-    const vWatch = stat('p', 'memantau');
+    const vSent = stat('s', 'sent');
+    const vRecv = stat('r', 'received');
+    const vWatch = stat('p', 'monitoring');
 
     const panel = el('div', 'panel');
     const tabsEl = el('div', 'tabs');
     tabsEl.setAttribute('role', 'tablist');
     const body = el('div', 'body');
-    const tabButtons = [['active', 'Aktif'], ['access', 'Akses'], ['avoid', 'Jangan dilakukan'], ['log', 'Log']].map(([id, label]) => {
+    const tabButtons = [['active', 'Active'], ['access', 'Access'], ['avoid', 'Avoid'], ['log', 'Log']].map(([id, label]) => {
       const b = el('button', '', label);
       b.type = 'button';
       b.setAttribute('role', 'tab');
@@ -126,7 +126,7 @@ globalThis.WatcherView = (() => {
     function scanControl() {
       const d = state.data;
       const box = document.createDocumentFragment();
-      const b = el('button', 'scan', state.scanning ? 'Memindai' : d.scannedAt ? 'Pindai ulang fungsi halaman' : 'Pindai fungsi halaman');
+      const b = el('button', 'scan', state.scanning ? 'Scanning' : d.scannedAt ? 'Rescan page functions' : 'Scan page functions');
       b.type = 'button';
       b.disabled = state.scanning;
       b.addEventListener('click', async () => {
@@ -135,30 +135,30 @@ globalThis.WatcherView = (() => {
         render();
         const r = await onScan();
         state.scanning = false;
-        state.error = r?.ok ? '' : `Pindai gagal: ${r?.error ?? 'muat ulang halaman, lalu coba lagi'}`;
+        state.error = r?.ok ? '' : `Scan failed: ${r?.error ?? 'reload the page, then try again'}`;
         render();
       });
       box.append(b, el('p', 'note', state.error || (d.scannedAt
-        ? `${d.scripts} sumber dibaca pukul ${clock(d.scannedAt)}.`
-        : 'Membaca apa yang didengarkan halaman. Browser menampilkan bilah debug beberapa detik.')));
+        ? `${d.scripts} sources read at ${clock(d.scannedAt)}.`
+        : 'Reads what the page listens for. The browser shows a debug bar for a few seconds.')));
       return box;
     }
 
     function blockControl() {
       const d = state.data;
       const box = document.createDocumentFragment();
-      const b = el('button', 'scan', d.blocked ? 'Kembalikan izin di situs ini' : 'Blokir izin di situs ini');
+      const b = el('button', 'scan', d.blocked ? 'Restore permissions on this site' : 'Block permissions on this site');
       b.type = 'button';
       b.addEventListener('click', async () => {
         b.disabled = true;
         const r = await onBlock(!d.blocked);
-        state.blockError = r?.ok ? '' : `Gagal mengubah izin: ${r?.error ?? 'muat ulang halaman, lalu coba lagi'}`;
+        state.blockError = r?.ok ? '' : `Couldn't change permissions: ${r?.error ?? 'reload the page, then try again'}`;
         if (r?.ok) state.data = { ...state.data, blocked: !d.blocked };
         render();
       });
       box.append(b, el('p', 'note', state.blockError || (d.blocked
-        ? 'Kamera, mikrofon, lokasi, notifikasi, dan clipboard ditolak di situs ini.'
-        : 'Menolak kamera, mikrofon, lokasi, notifikasi, dan clipboard. Situs akan melihat izinnya ditolak, dan fitur yang mewajibkannya tidak jalan.')));
+        ? 'Camera, microphone, location, notifications, and clipboard are denied on this site.'
+        : 'Denies camera, microphone, location, notifications, and clipboard. The site sees the permissions denied, and features that require them will not work.')));
       return box;
     }
 
@@ -167,14 +167,14 @@ globalThis.WatcherView = (() => {
     const views = {
       active(d) {
         const out = [
-          ...section('Sedang dipakai', d.using),
-          ...section('Memantau dari luar', d.watching),
-          ...section('Didengarkan halaman', d.listening),
-          ...section('Dibatasi atau dikunci halaman', d.restricting),
-          ...section('Diizinkan', d.allowed),
-          ...section('Ada di kode, belum tentu dipakai', d.code)
+          ...section('In use', d.using),
+          ...section('Monitoring from outside', d.watching),
+          ...section('Listened to by the page', d.listening),
+          ...section('Restricted or locked by the page', d.restricting),
+          ...section('Allowed', d.allowed),
+          ...section('In code, not necessarily used', d.code)
         ];
-        if (d.inactive.length) out.push(el('h3', '', 'Tidak terlihat aktif'), el('p', '', d.inactive.join(', ')));
+        if (d.inactive.length) out.push(el('h3', '', 'Not seen active'), el('p', '', d.inactive.join(', ')));
         out.push(scanControl());
         return out;
       },
@@ -196,25 +196,25 @@ globalThis.WatcherView = (() => {
           w.append(el('strong', '', a.text), el('span', '', a.why));
           return w;
         });
-        if (!out.length) out.push(el('p', '', d.scannedAt ? 'Tidak ada hal khusus yang perlu dihindari.' : 'Belum ada temuan. Pindai halaman untuk memeriksa lebih dalam.'));
+        if (!out.length) out.push(el('p', '', d.scannedAt ? 'Nothing in particular to avoid.' : 'No findings yet. Scan the page to look deeper.'));
         if (!d.scannedAt) out.push(scanControl());
         return out;
       },
       log(d) {
-        if (!d.log.length) return [el('p', '', 'Belum ada lalu lintas tercatat. Muat ulang halaman untuk mulai dari awal.')];
+        if (!d.log.length) return [el('p', '', 'No traffic recorded yet. Reload the page to start fresh.')];
         return [
-          el('p', '', `${d.requests} permintaan, ${d.thirdParty} host pihak ketiga. Hanya nama kolom yang dibaca, bukan isinya.`),
+          el('p', '', `${d.requests} requests, ${d.thirdParty} third-party hosts. Only field names are read, not their values.`),
           ...d.log.map((e) => {
             const r = el('div', e.third ? 'req third' : 'req');
             const z = el('span', 'z');
-            if (e.sent) z.append(el('i', '', `kirim ${size(e.sent)} `));
-            z.append(el('u', '', e.status === -1 ? 'gagal' : e.cache ? 'cache' : e.recv ? `terima ${size(e.recv)}` : e.status ? '' : 'menunggu'));
+            if (e.sent) z.append(el('i', '', `sent ${size(e.sent)} `));
+            z.append(el('u', '', e.status === -1 ? 'failed' : e.cache ? 'cache' : e.recv ? `recv ${size(e.recv)}` : e.status ? '' : 'waiting'));
             const h = el('span', 'h', e.host + (e.path === '/' ? '' : e.path));
             h.title = e.host + e.path;
             const fields = [...e.keys, ...e.query];
             r.append(el('span', 't', clock(e.at)), h, z, el('span', 'd', [
               `${e.method} ${TYPE[e.type] ?? e.type}${e.status > 0 ? ` ${e.status}` : ''}`,
-              e.tracker, e.worker && 'lewat service worker', fields.length && `kolom: ${fields.join(', ')}`
+              e.tracker, e.worker && 'via service worker', fields.length && `fields: ${fields.join(', ')}`
             ].filter(Boolean).join(', ')));
             return r;
           })
@@ -226,7 +226,7 @@ globalThis.WatcherView = (() => {
       const d = state.data;
       for (const [id, b] of tabButtons) {
         b.setAttribute('aria-selected', String(id === state.tab));
-        if (id === 'avoid') b.textContent = d?.avoid.length ? `Jangan dilakukan (${d.avoid.length})` : 'Jangan dilakukan';
+        if (id === 'avoid') b.textContent = d?.avoid.length ? `Avoid (${d.avoid.length})` : 'Avoid';
       }
       if (!d || panel.hidden) return;
       const keep = body.scrollTop;
