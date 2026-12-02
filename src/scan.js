@@ -58,7 +58,8 @@ const READS = {
   idle: /\bIdleDetector\b/
 };
 const CANCELS = /\bpreventDefault\b|\breturn\s*(false|!1)\b/;
-const CANCELABLE = new Set(['contextmenu', 'copy', 'cut', 'paste', 'selectstart']);
+// keydown/keyup: pencegat pintasan seperti Ctrl+C/V/P/U yang lazim di halaman tes.
+const CANCELABLE = new Set(['contextmenu', 'copy', 'cut', 'paste', 'selectstart', 'keydown', 'keyup']);
 
 export function matchCode(source) {
   return CODE.filter(([, re]) => re.test(source)).map(([label]) => label);

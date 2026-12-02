@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Watcher",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Panel transparan yang menunjukkan apa yang dipakai, dikirim, diterima, dan dipantau halaman yang sedang kamu buka.",
   "minimum_chrome_version": "125",
   "permissions": ["storage", "webRequest", "debugger", "contentSettings"],

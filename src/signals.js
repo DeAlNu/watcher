@@ -4,6 +4,17 @@
   const PERMS = ['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read'];
   const attempt = (fn, fallback) => { try { return fn(); } catch { return fallback; } };
 
+  // Seleksi teks dimatikan lewat CSS (user-select: none, kelas "unselectable" dsb.).
+  // Dibaca dari gaya terhitung, bukan dari event, jadi terlihat tanpa perlu pindai.
+  function selectionLocked() {
+    const none = (el) => {
+      if (!el) return false;
+      const s = getComputedStyle(el);
+      return (s.userSelect || s.webkitUserSelect) === 'none';
+    };
+    return none(document.body) || none(document.documentElement);
+  }
+
   function liveMedia() {
     const found = new Set();
     for (const el of document.querySelectorAll('video, audio')) {
@@ -34,7 +45,8 @@
       granted: PERMS.filter((name) => perms[name] === 'granted'),
       fullscreen: !!document.fullscreenElement,
       pointerLock: !!document.pointerLockElement,
-      pip: !!document.pictureInPictureElement
+      pip: !!document.pictureInPictureElement,
+      noSelect: attempt(selectionLocked, false)
     };
     if (!isTop) return data;
     data.win = {

@@ -11,6 +11,11 @@ const LISTEN = {
   click: 'Klik', pointer: 'Gerak kursor dan gulir', context: 'Klik kanan dan seleksi teks',
   leave: 'Kursor keluar halaman', exit: 'Menutup halaman', fullscreen: 'Layar penuh', window: 'Ukuran jendela', motion: 'Gerak perangkat'
 };
+// Event yang dibatalkan halaman -> apa yang terasa terkunci bagi pengguna.
+const BLOCKED = {
+  contextmenu: 'Klik kanan', copy: 'Salin-tempel', cut: 'Salin-tempel', paste: 'Salin-tempel',
+  keydown: 'Pintasan keyboard', keyup: 'Pintasan keyboard', selectstart: 'Seleksi teks'
+};
 
 export function buildInsight(s) {
   const frames = Object.values(s.signals);
@@ -22,6 +27,8 @@ export function buildInsight(s) {
   const byCategory = (c) => [...new Set(trackers.filter((t) => t.category === c).map((t) => t.name))];
   const replay = byCategory('replay');
   const lis = s.scan?.listeners ?? {};
+  const blocks = s.scan?.blocks ?? [];
+  const noSelect = any((f) => f.noSelect);
 
   const using = [];
   const use = (label, detail = '') => using.push({ label, detail });
@@ -58,6 +65,14 @@ export function buildInsight(s) {
     .map((g) => ({ label: LISTEN[g], detail: Object.keys(lis[g]).join(', ') }));
   const allowed = Object.keys(PERMISSION).filter((p) => granted.has(p))
     .map((p) => ({ label: PERMISSION[p], detail: 'izin sudah diberikan' }));
+
+  // Apa yang dikunci atau dibatasi halaman: event yang dibatalkan + seleksi dimatikan via CSS + penjaga keluar.
+  const restricting = [];
+  const seenR = new Set();
+  const addR = (label, detail) => { if (!seenR.has(label)) { seenR.add(label); restricting.push({ label, detail }); } };
+  for (const t of blocks) if (BLOCKED[t]) addR(BLOCKED[t], 'dibatalkan oleh halaman');
+  if (noSelect) addR('Seleksi teks', 'dimatikan lewat CSS (user-select: none)');
+  if (lis.exit) addR('Menutup atau refresh', 'halaman memasang penjaga saat keluar');
   const inactive = [
     !live.has('camera') && 'kamera', !live.has('microphone') && 'mikrofon',
     !live.has('screen') && 'berbagi layar', !any((f) => f.fullscreen) && 'layar penuh',
@@ -72,7 +87,8 @@ export function buildInsight(s) {
   if (replay.length) warn('high', 'Jangan ketik data sensitif, walau belum dikirim', `${replay.join(', ')} bisa merekam isi sesi.`);
   if (granted.has('clipboard-read')) warn('mid', 'Jangan simpan kata sandi di clipboard', 'Situs ini punya izin membaca clipboard.');
   if (lis.keyboard && trackers.length) warn('mid', 'Jangan tempel token atau sandi ke kolom yang salah', 'Halaman mendengarkan ketikan dan memuat pelacak pihak ketiga.');
-  if (lis.tab) warn('low', 'Jangan pindah tab kalau halaman meminta tetap terbuka', 'Perpindahan tab atau jendela bisa dicatat.');
+  if (lis.tab) warn('low', 'Jangan pindah tab kalau halaman meminta tetap terbuka', 'Perpindahan tab atau jendela bisa dicatat, dihitung, bahkan memicu halaman mengakhiri sesi.');
+  if (noSelect) warn('low', 'Seleksi dimatikan, bukan berarti kamu tak terpantau', 'Teks dikunci lewat CSS; halaman bisa tetap mencatat ketikan, klik, dan perpindahan tab.');
   if (lis.clipboard) warn('low', 'Jangan salin atau tempel kalau aturan situs melarang', 'Salin dan tempel bisa dicatat.');
   if (lis.exit) warn('low', 'Jangan tutup mendadak', 'Halaman menangani penutupan, mungkin ada yang belum tersimpan.');
   if (granted.has('geolocation')) warn('low', 'Jangan biarkan izin lokasi terbuka kalau tidak perlu', 'Situs ini boleh membaca lokasimu saat dibuka.');
@@ -83,7 +99,7 @@ export function buildInsight(s) {
     watchers: new Set(trackers.map((t) => t.name)).size + listening.length,
     alert: live.has('camera') || live.has('microphone') || live.has('screen'),
     capture: live.has('screen'),
-    using, watching, listening, allowed, inactive, avoid, access: buildAccess(s),
+    using, watching, listening, restricting, allowed, inactive, avoid, access: buildAccess(s),
     code: s.scan?.code.map((c) => ({ label: c.label, detail: c.where.join(', ') })) ?? [],
     scannedAt: s.scan?.at ?? 0, scripts: s.scan?.scripts ?? 0,
     log: s.log.slice(-80).reverse()

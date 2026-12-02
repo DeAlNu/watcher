@@ -50,6 +50,15 @@ test('saran muncul sesuai temuan', () => {
   assert.equal(buildInsight(base()).avoid.length, 0);
 });
 
+test('daftar pembatasan: event dibatalkan, seleksi dikunci, penjaga keluar', () => {
+  const s = base();
+  s.signals[0] = { noSelect: true };
+  s.scan = { listeners: { exit: { beforeunload: 1 } }, blocks: ['contextmenu', 'copy', 'paste', 'keydown'], reads: [], code: [], at: 1 };
+  const r = buildInsight(s).restricting.map((x) => x.label);
+  assert.deepEqual(r, ['Klik kanan', 'Salin-tempel', 'Pintasan keyboard', 'Seleksi teks', 'Menutup atau refresh']);
+  assert.ok(buildInsight(base()).restricting.length === 0);
+});
+
 test('listener panel sendiri dibuang, listener halaman tetap', () => {
   const mine = 'function raise() { if (!ui) return; ui.host.showPopover(); }';
   const left = withoutOwn([

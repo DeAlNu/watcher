@@ -32,6 +32,7 @@ export function buildAccess(s) {
   const blocks = scan?.blocks ?? [];
   const reads = new Set(scan?.reads ?? []);
   const live = new Set(Object.values(s.signals).flatMap((f) => f.media ?? []));
+  const noSelect = Object.values(s.signals).some((f) => f.noSelect);
   const perms = effectivePerms(s);
   const win = s.signals[0]?.win;
   const sentKeys = new Set(s.log.flatMap((e) => [...e.keys, ...e.query]));
@@ -62,6 +63,12 @@ export function buildAccess(s) {
     if (hit.length) return item(label, 'listen', `Halaman mendengarkan ${hit.join(', ')}. ${detail}`);
     return item(label, reads.has(key) ? 'code' : 'can', detail);
   };
+  // Seleksi teks: CSS terbaca langsung (tanpa pindai); kalau tidak, cek pembatalan event selectstart.
+  const selection = () => {
+    if (noSelect) return item('Seleksi teks', 'block',
+      'Dimatikan lewat CSS (user-select: none). Teks tidak bisa disorot atau disalin dengan mouse.');
+    return blocked('Seleksi teks', ['selectstart']);
+  };
   const permission = (label, name) => {
     if (live.has(name)) return item(label, 'active', 'Menyala sekarang.');
     const asked = reads.has(name) ? ' Kode untuk memintanya ada.' : '';
@@ -78,7 +85,8 @@ export function buildAccess(s) {
         item('Sisa waktu', 'can', 'Dihitung oleh halaman atau server. Tidak butuh akses ke perangkatmu.'),
         field('Jawaban', 'answer'), field('Nomor tes', 'number'), field('Nama', 'name'),
         field('Email', 'email'), field('Posisi', 'position'),
-        blocked('Klik kanan', ['contextmenu']), blocked('Salin dan tempel', ['copy', 'cut', 'paste'])
+        blocked('Klik kanan', ['contextmenu']), blocked('Salin dan tempel', ['copy', 'cut', 'paste']),
+        blocked('Pintasan keyboard', ['keydown', 'keyup']), selection()
       ]
     },
     {

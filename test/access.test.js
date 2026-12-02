@@ -8,7 +8,7 @@ const find = (groups, label) => groups.flatMap((g) => g.items).find((i) => i.lab
 
 test('semua butir daftar ada', () => {
   const g = buildAccess(tab());
-  assert.deepEqual(g.map((x) => x.items.length), [9, 9, 6, 10]);
+  assert.deepEqual(g.map((x) => x.items.length), [11, 9, 6, 10]);
   assert.ok(g.flatMap((x) => x.items).every((i) => i.text && i.detail));
 });
 
@@ -36,6 +36,25 @@ test('blokir klik kanan dibedakan dari sekadar didengarkan', () => {
   const l = (type, description) => ({ type, handler: { description } });
   assert.deepEqual(cancelledTypes([l('contextmenu', 'e => e.preventDefault()'), l('copy', 'e => log(e)'),
     l('paste', 'function onpaste(event) { return false }'), l('click', 'e => e.preventDefault()')]), ['contextmenu', 'paste']);
+});
+
+test('pintasan keyboard yang dibatalkan ikut terbaca sebagai blokir', () => {
+  const l = (type, description) => ({ type, handler: { description } });
+  const blocks = cancelledTypes([
+    l('keydown', "e => { if (e.ctrlKey && e.key === 'c') e.preventDefault(); }"),
+    l('keyup', 'e => doStuff(e)')
+  ]);
+  assert.deepEqual(blocks, ['keydown']);
+  const g = buildAccess(tab({ scan: { listeners: { keyboard: { keydown: 1 } }, blocks, reads: [] } }));
+  assert.equal(find(g, 'Pintasan keyboard').status, 'block');
+});
+
+test('seleksi teks dimatikan lewat CSS terbaca tanpa pindai', () => {
+  const g = buildAccess(tab({ signals: { 0: { noSelect: true } } }));
+  assert.equal(find(g, 'Seleksi teks').status, 'block');
+  // Apps Script: sinyal dari bingkai dalam pun terhitung.
+  const inner = buildAccess(tab({ url: 'https://script.google.com/exec', signals: { 0: {}, 4: { noSelect: true } } }));
+  assert.equal(find(inner, 'Seleksi teks').status, 'block');
 });
 
 test('pembacaan data dikenali dari kode', () => {

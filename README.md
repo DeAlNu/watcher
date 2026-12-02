@@ -24,14 +24,17 @@ pengaturan izin browser dan terlihat situs sebagai penolakan biasa.
   **Semi-Formal**, sembunyi-saat-rekam, sembunyikan per situs, atau tombol matikan-dan-hapus.
 - **Pindai fungsi halaman**: membaca event listener dan kemampuan yang ada di kode, menembus bingkai
   lintas asal seperti aplikasi Apps Script.
+- Tab **Aktif** punya daftar **Dibatasi atau dikunci halaman**: klik kanan, salin-tempel, pintasan keyboard,
+  seleksi teks, dan penjaga saat menutup atau refresh — supaya langsung terlihat apa yang dikunci selama tes.
 
 ## Tab Akses: apa yang bisa mereka ketahui
 
-34 butir dalam empat tingkat. Tekan **Pindai fungsi halaman** dulu supaya status pemantauan terisi.
+36 butir dalam empat tingkat. Tekan **Pindai fungsi halaman** dulu supaya status pemantauan terisi — kecuali
+**seleksi teks dimatikan**, yang terbaca langsung dari gaya halaman tanpa perlu pindai.
 
 | Tingkat | Isi |
 | --- | --- |
-| Konservatif | Meninggalkan halaman, sisa waktu, jawaban, nomor tes, nama, email, posisi, blokir klik kanan dan salin-tempel |
+| Konservatif | Meninggalkan halaman, sisa waktu, jawaban, nomor tes, nama, email, posisi, blokir klik kanan, salin-tempel, pintasan keyboard (Ctrl+C/V/P/U), seleksi teks dimatikan |
 | Moderat | Ketikan, klik, gerak mouse, teks tempelan, lama tiap soal, browser dan OS, ukuran layar, bahasa, zona waktu |
 | Maksimal | Lokasi, isi clipboard, berkas, kamera, mikrofon, rekam layar |
 | Jendela dan kursor | Ukuran jendela, skala/zoom, layar penuh, jendela diperkecil, kursor keluar halaman, posisi kursor di luar, posisi jendela, jumlah layar, diam, tangkapan/rekaman layar |
@@ -166,5 +169,6 @@ memberi hak itu.
 
 ## Uji
 
-`npm test` — 28 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam, tampilan-saja, dan izin
-per bingkai Apps Script. Emergency-off dan click-through juga diuji di Brave sungguhan (di luar repo ini).
+`npm test` — 31 tes logika tanpa dependensi, termasuk auto-sembunyi saat rekam, tampilan-saja, izin
+per bingkai Apps Script, deteksi pintasan keyboard yang dibatalkan, dan seleksi teks yang dikunci lewat CSS.
+Emergency-off dan click-through juga diuji di Brave sungguhan (di luar repo ini).

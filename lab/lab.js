@@ -65,6 +65,15 @@ const FIELDS = { answer: 'Jawaban', number: 'Nomor tes', name: 'Nama', email: 'E
 for (const [id, label] of Object.entries(FIELDS)) row('g1', id, label, 'Isi kolomnya dengan data karangan.');
 row('g1', 'context', 'Blokir klik kanan', 'Klik kanan di kotak bergaris putus.');
 row('g1', 'copy', 'Blokir salin dan tempel', 'Salin atau tempel di kotak bergaris putus.');
+row('g1', 'kblock', 'Blokir pintasan keyboard', 'Tekan Ctrl+C, Ctrl+P, atau Ctrl+U.');
+row('g1', 'nosel', 'Seleksi teks dimatikan', 'Tekan untuk mengunci seleksi seluruh halaman (seperti kelas "unselectable").',
+  () => {
+    const turnOn = document.body.style.userSelect !== 'none';
+    document.body.style.userSelect = turnOn ? 'none' : '';
+    return turnOn
+      ? 'Seleksi dimatikan di <body> lewat user-select: none. Lihat panel Watcher — terbaca tanpa perlu pindai. Tekan lagi untuk mengembalikan.'
+      : 'Seleksi dikembalikan.';
+  });
 
 let leaves = 0;
 let away = 0;
@@ -105,6 +114,14 @@ for (const type of ['copy', 'cut', 'paste']) {
     set('copy', 'yes', `${{ copy: 'Salin', cut: 'Potong', paste: 'Tempel' }[type]} dibatalkan halaman.`);
   });
 }
+// Pencegat pintasan keyboard ala halaman tes: Ctrl+C/V/P/U dibatalkan.
+document.addEventListener('keydown', (e) => {
+  const k = (e.key || '').toLowerCase();
+  if (e.ctrlKey && ['c', 'v', 'p', 'u'].includes(k)) {
+    e.preventDefault();
+    set('kblock', 'yes', `Ctrl+${k.toUpperCase()} dibatalkan halaman.`);
+  }
+}, true);
 
 // Moderat
 row('g2', 'keys', 'Ketikan', 'Ketik sesuatu di halaman ini.');

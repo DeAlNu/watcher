@@ -170,6 +170,7 @@ globalThis.WatcherView = (() => {
           ...section('Sedang dipakai', d.using),
           ...section('Memantau dari luar', d.watching),
           ...section('Didengarkan halaman', d.listening),
+          ...section('Dibatasi atau dikunci halaman', d.restricting),
           ...section('Diizinkan', d.allowed),
           ...section('Ada di kode, belum tentu dipakai', d.code)
         ];
